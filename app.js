@@ -18,7 +18,7 @@ const NUM = ',એક,બે,ત્રણ,ચાર,પાંચ,છ,સાત,�
 const DEF = {
   shak:[['બટાકા',25,30],['ટામેટા',20,40],['દૂધી / રીંગણ',25,30],['લીલા શાકભાજી / ભાજી',20,40],['સરગવાના પાન / કોથમીર',10,40]].map(([name,pct,rate])=>({name,pct,rate})),
   masala:[['મરચું',.4,.7,400],['હળદર',.4,.7,350],['તલ (પરિપત્ર મુજબ)',0,0,200,'tal'],['અજમો',.15,.15,220],['રાઈ',.4,.7,120],['મેથી',.15,.15,120],['ગોળ (પરિપત્ર મુજબ)',0,0,70,'gol'],['ધાણાજીરું પાવડર',.3,.4,180]].map(([name,m,n,rate,auto])=>({name,m,n,rate,auto})),
-  fruit:{name:'',rate:0,days:{}}, pulse:{mug:0,tuver:0,chana:0,chanalot:0}, head:{seja:'',vShak:'',vFruit:'',vMasala:'',vPulse:''}
+  fruit:{name:'',rate:0,days:{}}, pulse:{mug:0,tuver:0,chana:0,chanalot:0}, head:{seja:'',vShak:'',vFruit:'',vMasala:'',vPulse:'',ms:'',gam:'',sector:'',group:''}
 };
 const PULSES = [['mug','મગ'],['tuver','તુવેર દાળ'],['chana','ચણા'],['chanalot','ચણાની દાળનો લોટ']];
 
@@ -40,7 +40,8 @@ function carry(key,ym){let m=ym;for(let i=0;i<24;i++){const v=get(key+'_'+m,null
 function words(n){n=Math.round(n);if(!n)return'શૂન્ય';let s='';for(const[d,w]of[[100000,'લાખ'],[1000,'હજાર'],[100,'સો']])if(n>=d){s+=NUM[Math.floor(n/d)]+' '+w+' ';n%=d}return(s+NUM[n]).trim()}
 
 /* ---------- calculations ---------- */
-function usage(ym){
+function usage(ym,man=false){
+  const ov=man?get('man_'+ym,{}):{},isP4=i=>P4.some(x=>x[0]===i);
   const h=get('hajri_'+ym,{}),z=()=>Object.fromEntries(ITEMS.map(([i])=>[i,0])),zb=()=>Object.fromEntries(ITEMS.map(([i])=>[i,{b:0,g:0}]));
   const u={h,m:z(),n:z(),mBen:zb(),nBen:zb(),mb:0,mg:0,nb:0,ng:0,days:0,fb:0,fg:0,rows:{}};
   for(const dt of Object.keys(h).sort()){
@@ -50,7 +51,7 @@ function usage(ym){
     u.mb+=r.mb;u.mg+=r.mg;u.nb+=r.nb;u.ng+=r.ng;
     if(w===1||w===4){u.fb+=r.mb;u.fg+=r.mg}
     for(const[i]of ITEMS){
-      const a=row.m[i]=Math.round((MENU[w].m[i]||0)*mt),b=row.n[i]=Math.round((MENU[w].n[i]||0)*nt);
+      const o=isP4(i)?+dt.slice(8)+'_'+i:null,a=row.m[i]=ov[o+'_m']??Math.round((MENU[w].m[i]||0)*mt),b=row.n[i]=ov[o+'_n']??Math.round((MENU[w].n[i]||0)*nt);
       u.m[i]+=a;u.n[i]+=b;
       if(a){u.mBen[i].b+=r.mb;u.mBen[i].g+=r.mg} if(b){u.nBen[i].b+=r.nb;u.nBen[i].g+=r.ng}
     }
@@ -58,7 +59,7 @@ function usage(ym){
   }
   u.mt=u.mb+u.mg;u.nt=u.nb+u.ng;return u;
 }
-function stock(ym,depth=0,u=usage(ym)){
+function stock(ym,depth=0,u=usage(ym,useMan(ym))){
   const open=get('open_'+ym,{}),inw=get('inward_'+ym,[]),out={};
   const prev=depth<24&&ITEMS.some(([i])=>open[i]===undefined)&&hasBefore(ym)?stock(prevM(ym),depth+1):null;
   for(const[i]of ITEMS){
@@ -98,11 +99,11 @@ function calcPulse(ym,u=usage(ym)){
 }
 
 /* ---------- printed pages ---------- */
-const prof=()=>get('profile',{awc:'',code:'',name:'',dist:'',tal:''});
+const prof=()=>({awc:'',code:'',name:'',dist:'',tal:'',mob:'',...get('profile',{})});
 const bl=(v,l='______________')=>v?esc(v):l;
 const U=v=>`<b><u>&nbsp;${v}&nbsp;</u></b>`;
 const billMeta=ym=>get('meta_'+ym,{pShak:'',pFruit:'',pMasala:'',noPulse:'',meet:''});
-const heads=()=>get('head',DEF.head);
+const heads=()=>({...DEF.head,...get('head',{})});
 const headRow=(v,ym)=>{const p=prof(),h=heads();return`<div class="hd"><div><b>વેપારીનું નામ :</b> ${bl(v)}</div><div><b>સેજાનું નામ :</b> ${bl(h.seja)}<br><b>આ.વા.કેન્દ્ર :</b> ${bl(p.awc)}<br><b>માસ :</b> ${mName(ym)}</div></div>`};
 const SIGN='<div class="sg"><div>વેપારીની સહી : ______________</div><div>આં.વા. કાર્યકરની સહી : ______________</div></div>';
 const amtWords=t=>`કુલ રકમ રૂ. ${U(t)} અંકે રૂપિયા ${U(words(t)+' પુરા.')}`;
@@ -139,8 +140,9 @@ function pgPulse(ym){const u=usage(ym),c=calcPulse(ym,u),p=prof();return`<div cl
 const SV='ABCDEFGHIJ'.split('');
 const SVR=[['s1','સર્વે મુજબ નોંધાયેલ લાભાર્થી'],['s2','પૂ. પો. ની દૈનિક લાભાર્થીની લક્ષ્યાંક'],['s3','માસ અંતે લક્ષ્યાંક સામે મળેલ સિદ્ધિ ઉપર મુજબ (સરેરાશ)']];
 function survey(ym){let m=ym,own=get('survey_'+ym,null);if(own)return own;for(let i=0;i<24;i++){m=prevM(m);const v=get('survey_'+m,null);if(v)return{s1:v.s1,s2:v.s2,s3:{}}}return{s1:{},s2:{},s3:{}}}
-function pgP4(ym,blank=false){
-  const p=blank?{}:prof(),u=blank?{h:{},rows:{},mb:0,mg:0,nb:0,ng:0}:usage(ym),st=blank?null:stock(ym,0,u),sv=blank?{s1:{},s2:{},s3:{}}:survey(ym),inw=blank?[]:get('inward_'+ym,[]);
+function pgP4(ym,mode=''){
+  const blank=mode==='blank',edit=mode==='edit',man=edit||mode==='man';
+  const p=blank?{}:prof(),u=blank?{h:{},rows:{},mb:0,mg:0,nb:0,ng:0}:usage(ym,man),st=blank?null:stock(ym,0,u),sv=blank?{s1:{},s2:{},s3:{}}:survey(ym),inw=blank?[]:get('inward_'+ym,[]);
   const N='&nbsp;',bal={},sm={},sn={};P4.forEach(([i])=>{bal[i]=st?st[i].open:0;sm[i]=sn[i]=0});
   let c=5,h1='<tr><th rowspan="2">તા.<br>(1)</th><th colspan="3">સવારનો નાસ્તો</th><th colspan="3">બપોર ભોજન</th>',h2='<tr><th>કુ(2)</th><th>ક</th><th>કુલ</th><th>કુ(3)</th><th>ક</th><th>કુલ</th>',op='<tr><td colspan="7" class="rt"><b>ઉઘડતો સ્ટોક + નવો સ્ટોક = કુલ સ્ટોક (ગ્રામ) →</b></td>';
   P4.forEach(([i,n])=>{h1+=`<th colspan="4">${n}</th>`;h2+=`<th>સ(${c})</th><th>બ(${c+1})</th><th>કુ(${c+2})</th><th>બા(${c+3})</th>`;c+=4;op+=st?`<td colspan="2"><b>ઉ:${st[i].open} + ન:${st[i].added}</b></td><td><b>કુલ:</b></td><td><b>${st[i].total}</b></td>`:`<td colspan="2">${N}</td><td>${N}</td><td>${N}</td>`});
@@ -151,18 +153,19 @@ function pgP4(ym,blank=false){
     inw.filter(x=>x.dt===dt).forEach(x=>{add[x.id]=(add[x.id]||0)+x.qty});P4.forEach(([i])=>bal[i]+=add[i]||0);
     if(r.hol||dow(dt)===0){body+=`<tr class="off"><td><b>${d}</b></td><td colspan="34">${esc(r.hol||'રવિવાર (જાહેર રજા)')}</td></tr>`;continue}
     const row=u.rows[dt]||{m:{},n:{}};body+=`<tr><td><b>${d}</b></td><td>${r.mb}</td><td>${r.mg}</td><td>${r.mb+r.mg}</td><td>${r.nb}</td><td>${r.ng}</td><td>${r.nb+r.ng}</td>`;
-    P4.forEach(([i])=>{const a=row.m[i]||0,b=row.n[i]||0;bal[i]-=a+b;sm[i]+=a;sn[i]+=b;body+=a+b||add[i]?`<td>${a}</td><td>${b}</td><td>${a+b}</td><td><b>${bal[i]}</b>${add[i]?` (+${add[i]})`:''}</td>`:'<td>0</td><td>0</td><td>0</td><td>0</td>'});
+    P4.forEach(([i])=>{const a=row.m[i]||0,b=row.n[i]||0;bal[i]-=a+b;sm[i]+=a;sn[i]+=b;if(edit&&u.rows[dt]){const q=(s,v)=>`<td class="yl"><input type="number" inputmode="numeric" min="0" value="${v}" onchange="setMan('${d}_${i}_${s}',this.value)"></td>`;body+=q('m',a)+q('n',b)+`<td>${a+b}</td><td style="color:${bal[i]<0?'#c62828':'#000'}"><b>${bal[i]}</b>${add[i]?` (+${add[i]})`:''}</td>`;return}body+=a+b||add[i]?`<td>${a}</td><td>${b}</td><td>${a+b}</td><td><b>${bal[i]}</b>${add[i]?` (+${add[i]})`:''}</td>`:'<td>0</td><td>0</td><td>0</td><td>0</td>'});
     body+='</tr>';
   }
   const foot=blank?`<tr><td><b>કુલ</b></td>${`<td>${N}</td>`.repeat(34)}</tr>`:`<tr>${['કુલ',u.mb,u.mg,u.mt,u.nb,u.ng,u.nt,...P4.flatMap(([i])=>[sm[i],sn[i],sm[i]+sn[i],bal[i]])].map(v=>`<td><b>${v}</b></td>`).join('')}</tr>`;
   const boxes=SLABS.map(([i,n,sl])=>{
     const S=Object.fromEntries(sl.map(g=>[g,[0,0,0,0,0]])),T=[0,0,0,0,0];
     if(!blank)for(const dt of Object.keys(u.rows)){const w=dow(dt),r=u.h[dt],x=u.rows[dt];
-      if(x.m[i]){const s=S[MENU[w].m[i]];s[0]+=r.mb;s[1]+=r.mg;s[4]+=x.m[i]} if(x.n[i]){const s=S[MENU[w].n[i]];s[2]+=r.nb;s[3]+=r.ng;s[4]+=x.n[i]}}
+      const pick=(g,v,n,d)=>S[g]||S[n?Math.round(v/n):0]||S[d];
+      if(x.m[i]){const s=pick(MENU[w].m[i],x.m[i],r.mb+r.mg,sl[0]);s[0]+=r.mb;s[1]+=r.mg;s[4]+=x.m[i]} if(x.n[i]){const s=pick(MENU[w].n[i],x.n[i],r.nb+r.ng,sl.at(-1));s[2]+=r.nb;s[3]+=r.ng;s[4]+=x.n[i]}}
     sl.forEach(g=>S[g].forEach((v,k)=>T[k]+=v));const V=v=>blank?N:v;
     return`<table><tr><th rowspan="2" class="l">${n}</th><th colspan="2">સવાર</th><th colspan="2">બપોર</th><th rowspan="2">વપરાશ</th><th rowspan="2">બચત</th></tr><tr><th>કુ</th><th>ક</th><th>કુ</th><th>ક</th></tr>${sl.map(g=>`<tr><td class="l"><b>${g}g</b></td>${S[g].map(v=>`<td>${V(v)}</td>`).join('')}<td>${N}</td></tr>`).join('')}<tr><td class="l"><b>કુલ (${blank?'':T[0]+T[1]+T[2]+T[3]})</b></td>${T.map(v=>`<td><b>${V(v)}</b></td>`).join('')}<td><b>${blank?N:st[i].total-T[4]}</b></td></tr><tr><td class="l"><b>લેવડ-દેવડ</b></td><td colspan="2">${N}</td><td colspan="2">${N}</td><td>${N}</td><td>${N}</td></tr></table>`}).join('');
   const L='____________________',meet=blank?'':billMeta(ym).meet;
-  return`<div class="pg w"><div class="ttl">ગુજરાત સરકારના મહિલા અને બાળ વિકાસ વિભાગ સંચાલિત બાળ વિકાસ સેવા યોજના<br>આંગણવાડી કેન્દ્રની ખાદ્ય સામગ્રીની આવક અને માસિક વપરાશ દર્શાવતું પત્રક નંબર - ૪</div>
+  return`<div class="pg w ${edit?'big4':''}"><div class="ttl">ગુજરાત સરકારના મહિલા અને બાળ વિકાસ વિભાગ સંચાલિત બાળ વિકાસ સેવા યોજના<br>આંગણવાડી કેન્દ્રની ખાદ્ય સામગ્રીની આવક અને માસિક વપરાશ દર્શાવતું પત્રક નંબર - ૪${man?' (મેન્યુઅલ)':''}</div>
 <div class="top"><div style="line-height:1.9"><b>જિલ્લો :</b> ${bl(p.dist,L)} &nbsp; <b>ઘટક :</b> ${bl(p.tal,L)}<br><b>આંગણવાડી કેન્દ્રનું નામ :</b> ${bl(p.awc,L)}<br><b>આંગણવાડી કાર્યકરનું નામ :</b> ${bl(p.name,L)}<br><b>માસ / વર્ષ :</b> ${blank?L:mName(ym)} &nbsp; <b>આંગણવાડી કોડ નંબર :</b> ${bl(p.code,L)}</div>
 <table><tr><th colspan="11">પૂરક પોષણ માટે લાભાર્થીની સર્વે મુજબની વિગત તથા દૈનિક લાભાર્થીની લક્ષ્યાંકની સામે માસ અંતે મળેલ સિદ્ધિનું વર્ગીકરણ</th></tr><tr><th rowspan="2">લાભાર્થીની વિગત</th><th colspan="3">૬ માસ થી ૩ વર્ષ</th><th colspan="3">૩ વર્ષ થી ૬ વર્ષ</th><th rowspan="2">સગર્ભા<br>G</th><th rowspan="2">ધાત્રી<br>H</th><th rowspan="2">કિશોરી<br>I</th><th rowspan="2">કુલ<br>J</th></tr><tr>${'ABCDEF'.split('').map(x=>`<th>${x}</th>`).join('')}</tr>${SVR.map(([k,n])=>`<tr><td class="l"><b>${n}</b></td>${SV.map(x=>`<td>${esc(sv[k][x])||N}</td>`).join('')}</tr>`).join('')}</table></div>
 <table>${h1}</tr>${h2}</tr>${op}</tr>${body}${foot}</table><div class="bx">${boxes}</div>
@@ -176,20 +179,21 @@ function pgAll(ym){
   return`<div class="pg w"><div class="ttl">All પત્રક-૪: દિવસ વાઈસ વપરાશ (ગ્રામ) — ${bl(p.awc)} — ${mName(ym)}</div><table><tr><th rowspan="2">તારીખ (વાર)</th><th colspan="13">સવાર</th><th colspan="13">બપોર</th></tr><tr>${`<th>કુ.</th><th>ક.</th><th>કુલ</th>${hd}`.repeat(2)}</tr>${rows}<tr>${['કુલ',u.mb,u.mg,u.mt,...I.map(i=>u.m[i]),u.nb,u.ng,u.nt,...I.map(i=>u.n[i])].map(v=>`<td><b>${v}</b></td>`).join('')}</tr></table></div>`;
 }
 function pgBen(ym){
-  const u=usage(ym),st=stock(ym,0,u),p=prof();
+  const u=usage(ym,useMan(ym)),st=stock(ym,0,u),p=prof();
   const R=[['કુલ હાજરી',u.mb,u.mg,u.nb,u.ng,u.days+' દિ.','-'],['ફ્રુટ (સોમ/ગુરુ)',u.fb,u.fg,0,0,'₹'+f2((u.fb+u.fg)*RATE.fruit),'-'],...ITEMS.map(([i,n])=>[n,u.mBen[i].b,u.mBen[i].g,u.nBen[i].b,u.nBen[i].g,st[i].used+' ગ્રામ',st[i].close+' ગ્રામ'])];
   return`<div class="pg"><h2>લાભાર્થી અને વપરાશ પત્રક</h2><div class="hd"><div><b>આ.વા.કેન્દ્ર :</b> ${bl(p.awc)}</div><div><b>માસ :</b> ${mName(ym)}</div></div><table><tr><th rowspan="2">ક્રમ</th><th rowspan="2">વિગત</th><th colspan="3">સવાર</th><th colspan="3">બપોર</th><th rowspan="2">વપરાશ</th><th rowspan="2">બચત</th></tr><tr>${'<th>કુમાર</th><th>કન્યા</th><th>કુલ</th>'.repeat(2)}</tr>${R.map((r,k)=>`<tr><td>${k+1}</td><td class="l"><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[1]+r[2]}</b></td><td>${r[3]}</td><td>${r[4]}</td><td><b>${r[3]+r[4]}</b></td><td>${r[5]}</td><td><b>${r[6]}</b></td></tr>`).join('')}</table></div>`;
 }
 
 /* ---------- PDF ---------- */
-const PAGES={shak:['Shakbhaji_Bill',pgShak],fruit:['Fruit_Bill',pgFruit],masala:['Masala_Bill',pgMasala],pulse:['Kathol_Bill',pgPulse],p4:['Patrak_4',pgP4],all:['All_Patrak_4',pgAll],ben:['Labharthi',pgBen],blank:['Patrak_4_Blank',ym=>pgP4(ym,true)]};
+const PAGES={shak:['Shakbhaji_Bill',pgShak],fruit:['Fruit_Bill',pgFruit],masala:['Masala_Bill',pgMasala],pulse:['Kathol_Bill',pgPulse],p4:['Patrak_4',ym=>pgP4(ym)],all:['All_Patrak_4',pgAll],ben:['Labharthi',pgBen],blank:['Patrak_4_Blank',ym=>pgP4(ym,'blank')],manedit:['',ym=>pgP4(ym,'edit')],...MORE_PAGES};
 const BILLS=['shak','fruit','masala','pulse'];
 let lastPdf=null;
 function problems(keys){
   const p=prof(),e=[],u=usage(YM);
   if(keys.includes('blank'))return e;
+  const noAtt=keys.every(k=>['thr','mpr'].includes(k));
   if(!p.awc)e.push('કેન્દ્રનું નામ ભરેલું નથી (સેટિંગ).');
-  if(!u.mt&&!u.nt)e.push('આ મહિનાની હાજરી નાખી નથી.');
+  if(!noAtt&&!u.mt&&!u.nt)e.push('આ મહિનાની હાજરી નાખી નથી.');
   if(keys.includes('fruit')&&calcFruit(YM,u).rows.some(r=>!r.rate||!r.name))e.push('ફ્રુટનું નામ અથવા ભાવ બાકી છે.');
   if(keys.includes('pulse')&&calcPulse(YM,u).rows.some(r=>r.kg&&!r.rate))e.push('કઠોળના ભાવ બાકી છે.');
   return e;
@@ -219,23 +223,23 @@ async function makePdf(keys,btn){
 const sharePdf=()=>lastPdf&&navigator.share({files:[lastPdf]}).catch(()=>{});
 const pdfBtns=(k,t='📄 PDF બનાવો')=>`<button class="btn" onclick="makePdf(${esc(JSON.stringify([].concat(k)))},this)">${t}</button><button class="btn gr share" hidden onclick="sharePdf()">📤 WhatsApp / શેર કરો</button>`;
 const preview=k=>`<div class="pv" data-k="${k}"></div>`;
-function fillPreviews(){document.querySelectorAll('.pv').forEach(b=>{b.innerHTML=PAGES[b.dataset.k][1](YM);const w=b.firstChild.offsetWidth;b.firstChild.style.zoom=Math.max(w>1000?.5:.44,Math.min(1,(b.clientWidth-12)/w))})}
+function fillPreviews(){document.querySelectorAll('.pv').forEach(b=>{b.innerHTML=PAGES[b.dataset.k][1](YM);if(b.classList.contains('ed4'))return;const w=b.firstChild.offsetWidth;b.firstChild.style.zoom=Math.max(w>1000?.5:.44,Math.min(1,(b.clientWidth-12)/w))})}
 
 /* ---------- screens ---------- */
 let YM=ymd(new Date()).slice(0,7),TAB='hajri',DT=ymd(new Date());
-const NAV=[['hajri','📝','હાજરી'],['bills','🧾','બધા બિલ'],['shak','🥦','શાકભાજી'],['fruit','🍌','ફ્રુટ'],['masala','🌶️','મરીમસાલા'],['pulse','🫘','કઠોળ બિલ'],['stock','⚙️','સિલક'],['p4','📦','પત્રક-૪'],['all','📋','All પત્રક-૪'],['ben','📊','લાભાર્થી'],['menu','📜','મેનુ'],['set','👤','સેટિંગ']];
+const NAV=[['hajri','📝','હાજરી'],['bills','🧾','બધા બિલ'],['p4','📦','પત્રક-૪'],['man','✍️','પત્રક 4 મેન્યુઅલ'],['blank','📄','પત્રક 4 PDF'],['all','📋','All પત્રક-૪'],['shak','🥦','શાકભાજી'],['fruit','🍌','ફ્રુટ'],['masala','🌶️','મરીમસાલા'],['mreg','📒','મરીમસાલા રજીસ્ટર'],['ben','📊','લાભાર્થી'],['stock','⚙️','સિલક'],['menu','📜','HCM પરિપત્ર'],['pulse','🫘','મગ-તુવેર-ચણા બિલ'],['thr','🎁','THR પત્રક'],['mpr','📑','MPR અહેવાલ'],['kap','📑','કપડવંજ પત્રક-૪'],['kapben','📊','કપડવંજ લાભાર્થી'],['set','👤','સેટિંગ']];
 const $=id=>document.getElementById(id);
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
 const inp=(l,v,on,x='')=>`<label>${l}<input value="${esc(v)}" onchange="${on}" ${x}></label>`;
 const NUMX='type="number" inputmode="decimal" min="0" step="any"';
-function setHead(k,v){const h=heads();h[k]=v.trim();put('head',h);render()}
-function setMeta(k,v){const m=billMeta(YM);m[k]=v.trim();put('meta_'+YM,m);render()}
+function setHead(k,v){const h=heads();h[k]=v.trim();put('head',h);soon()}
+function setMeta(k,v){const m=billMeta(YM);m[k]=v.trim();put('meta_'+YM,m);soon()}
 const headForm=(v,p,pl='રજિસ્ટર પાના નં.')=>`<div class="g2">${inp('વેપારીનું નામ',heads()[v],`setHead('${v}',this.value)`,'class="full"')}${inp('સેજાનું નામ',heads().seja,"setHead('seja',this.value)")}${inp(pl,billMeta(YM)[p],`setMeta('${p}',this.value)`)}</div>`;
-function setRow(k,i,f,v){const l=carry(k,YM);l[i][f]=f==='name'?v.trim():num(v);put(k+'_'+YM,l);render()}
+function setRow(k,i,f,v){const l=carry(k,YM);l[i][f]=f==='name'?v.trim():num(v);put(k+'_'+YM,l);soon()}
 function delRow(k,i){if(!confirm('આ વસ્તુ રદ કરવી છે?'))return;const l=carry(k,YM);l.splice(i,1);put(k+'_'+YM,l);render()}
 function addRow(k){const l=carry(k,YM);l.push(k==='shak'?{name:'નવું શાક',pct:10,rate:30}:{name:'નવી વસ્તુ',m:0,n:0,rate:0});put(k+'_'+YM,l);render()}
 
-const VIEWS={
+const VIEWS={...MORE_VIEWS,
 hajri(){
   const h=get('hajri_'+DT.slice(0,7),{}),r=h[DT]||{mb:'',mg:'',nb:'',ng:'',hol:dow(DT)===0?'રવિવાર (જાહેર રજા)':''},H=get('hajri_'+YM,{});
   const cnt=(id,l,v,sync)=>`<label>${l}<input class="big" id="${id}" type="number" inputmode="numeric" min="0" value="${v}" placeholder="0" ${sync?`oninput="$('${sync}').value=this.value"`:''}></label>`;
@@ -254,14 +258,14 @@ masala(){const c=calcMasala(YM);return`<div class="card"><h3>🌶️ મરી�
 pulse(){const c=calcPulse(YM);return`<div class="card"><h3>🫘 મગ-તુવેર-ચણા બિલ</h3><div class="info">મળવાપાત્ર: <b>₹${f2(c.allowed)}</b> &nbsp; બિલ: <b>₹${f2(c.total)}</b></div>${c.total>c.allowed?'<div class="warn">બિલ મળવાપાત્ર રકમ કરતાં વધારે છે.</div>':''}${headForm('vPulse','noPulse','વાઉચર / બિલ નં.')}<br><table class="t"><tr><th>વસ્તુ</th><th>Kg</th><th>ભાવ ₹/Kg</th><th>₹</th></tr>${c.rows.map(r=>`<tr><td>${r.name}</td><td>${f3(r.kg)}</td><td><input ${NUMX} value="${r.rate||''}" placeholder="ભાવ" onchange="setPulse('${r.id}',this.value)"></td><td><b>${f2(r.amt)}</b></td></tr>`).join('')}</table>${pdfBtns('pulse')}${preview('pulse')}</div>`},
 stock(){const s=stock(YM),inw=get('inward_'+YM,[]);return`<div class="card"><h3>➕ નવો સ્ટોક આવ્યો</h3><div class="g2"><label>તારીખ<input type="date" id="iD" value="${DT.startsWith(YM)?DT:YM+'-01'}"></label><label>વસ્તુ<select id="iI">${ITEMS.map(([i,n])=>`<option value="${i}">${n}</option>`).join('')}</select></label><label class="full">જથ્થો (કિલો)<input id="iQ" ${NUMX} placeholder="દા.ત. 25"></label></div><button class="btn gr" onclick="addInward()">ઉમેરો</button>${inw.map((x,k)=>`<div class="sum"><span>${dmy(x.dt)} — ${ITEMS.find(i=>i[0]===x.id)[1]}: <b>${x.qty} ગ્રામ</b></span><button class="x" onclick="delInward(${k})">✖</button></div>`).join('')}</div>
 <div class="card"><h3>⚙️ સિલક — ${mName(YM)} (ગ્રામ)</h3><div class="scroll"><table class="t"><tr><th>વસ્તુ</th><th>ઉઘડતો</th><th>નવો</th><th>કુલ</th><th>વપરાશ</th><th>બચત</th></tr>${ITEMS.map(([i,n])=>`<tr><td><b>${n}</b></td><td><input type="number" value="${s[i].open}" onchange="setOpen('${i}',this.value)"></td><td>${s[i].added}</td><td>${s[i].total}</td><td>${s[i].used}</td><td style="color:${s[i].close<0?'#c62828':'#1b5e20'}"><b>${s[i].close}</b></td></tr>`).join('')}</table></div><p style="font-size:13px">ઉઘડતો સ્ટોક ગયા મહિનાની બચતમાંથી આપોઆપ આવે છે. જરૂર હોય તો જ બદલો.</p></div>`},
-p4(){const sv=survey(YM);return`<div class="card"><h3>📦 પત્રક - ૪</h3>${pdfBtns('p4','📄 પત્રક-૪ PDF (17×12 ઇંચ)')}<button class="btn lt" onclick="makePdf(['blank'],this)">📄 કોરું પત્રક-૪ PDF</button>${preview('p4')}</div><div class="card"><h3>સર્વે વિગત</h3>${inp('સેક્ટર મિટિંગ તારીખ',billMeta(YM).meet,"setMeta('meet',this.value)",'type="date"')}<br><div class="scroll"><table class="t"><tr><th></th><th>સર્વે</th><th>લક્ષ્યાંક</th><th>સિદ્ધિ</th></tr>${SV.map((x,k)=>`<tr><td class="l"><b>${x}</b> ${['૬મા-૩વ','૬મા-૩વ','૬મા-૩વ','૩-૬વ','૩-૬વ','૩-૬વ','સગર્ભા','ધાત્રી','કિશોરી','કુલ'][k]}</td>${['s1','s2','s3'].map(s=>`<td><input inputmode="numeric" value="${esc(sv[s][x])}" onchange="setSurvey('${s}','${x}',this.value)"></td>`).join('')}</tr>`).join('')}</table></div></div>`},
-all(){return`<div class="card"><h3>📋 All પત્રક-૪ (દિવસ વાઈસ)</h3>${pdfBtns('all')}${preview('all')}</div>`},
-ben(){return`<div class="card"><h3>📊 લાભાર્થી અને વપરાશ</h3>${pdfBtns('ben')}${preview('ben')}</div>`},
+p4(){const sv=survey(YM);return`<div class="card"><h3>📦 પત્રક - ૪</h3>${pdfBtns('p4','📄 પત્રક-૪ PDF (17×12 ઇંચ)')}${preview('p4')}</div><div class="card"><h3>સર્વે વિગત</h3>${inp('સેક્ટર મિટિંગ તારીખ',billMeta(YM).meet,"setMeta('meet',this.value)",'type="date"')}<br><div class="scroll"><table class="t"><tr><th></th><th>સર્વે</th><th>લક્ષ્યાંક</th><th>સિદ્ધિ</th></tr>${SV.map((x,k)=>`<tr><td class="l"><b>${x}</b> ${['૬મા-૩વ','૬મા-૩વ','૬મા-૩વ','૩-૬વ','૩-૬વ','૩-૬વ','સગર્ભા','ધાત્રી','કિશોરી','કુલ'][k]}</td>${['s1','s2','s3'].map(s=>`<td><input inputmode="numeric" value="${esc(sv[s][x])}" onchange="setSurvey('${s}','${x}',this.value)"></td>`).join('')}</tr>`).join('')}</table></div></div>`},
+all(){return`<div class="card"><h3>📋 All પત્રક-૪ (દિવસ વાઈસ)</h3>${pdfBtns('all')}<button class="btn lt" onclick="csvAll()">📥 Excel (CSV) ફાઇલ</button>${preview('all')}</div>`},
+ben(){return`<div class="card"><h3>📊 લાભાર્થી અને વપરાશ</h3>${Object.keys(get('man_'+YM,{})).length?`<label style="margin-bottom:8px"><input type="checkbox" style="width:22px;height:22px;vertical-align:middle" ${useMan(YM)?'checked':''} onchange="setUseMan(this.checked)"> પત્રક 4 મેન્યુઅલ મુજબ ગણો</label>`:''}${pdfBtns('ben')}${preview('ben')}</div>`},
 menu(){const g=o=>ITEMS.filter(([i])=>o[i]).map(([i,n])=>`${n} ${o[i]}g`).join(', ');return`<div class="card"><h3>📜 મેનુ (પરિપત્ર તા. ૨૩/૧૧/૨૦૨૬)</h3>${[1,2,3,4,5,6].map(d=>`<div class="info"><b>${DAYS[d]}વાર</b><br>🌅 <b>${MENU[d].mt}</b><br>${g(MENU[d].m)}<br>☀️ <b>${MENU[d].nt}</b><br>${g(MENU[d].n)}</div>`).join('')}</div>`},
-set(){const p=prof(),f=(k,l,x='')=>inp(l,p[k],`setProf('${k}',this.value)`,x);return`<div class="card"><h3>👤 કેન્દ્રની વિગત (એક જ વાર)</h3><div class="g2">${f('awc','આંગણવાડી કેન્દ્રનું નામ')}${f('code','કોડ નંબર','inputmode="numeric"')}${f('name','કાર્યકરનું નામ')}${f('tal','ઘટક / તાલુકો')}${f('dist','જિલ્લો')}${inp('સેજાનું નામ',heads().seja,"setHead('seja',this.value)")}</div></div>
+set(){const p=prof(),f=(k,l,x='')=>inp(l,p[k],`setProf('${k}',this.value)`,x);return`<div class="card"><h3>👤 કેન્દ્રની વિગત (એક જ વાર)</h3><div class="g2">${f('awc','આંગણવાડી કેન્દ્રનું નામ')}${f('code','કોડ નંબર','inputmode="numeric"')}${f('name','કાર્યકરનું નામ')}${f('tal','ઘટક / તાલુકો')}${f('dist','જિલ્લો')}${f('mob','કાર્યકરનો મોબાઇલ','inputmode="tel"')}${inp('સેજાનું નામ',heads().seja,"setHead('seja',this.value)")}</div></div>
 <div class="card"><h3>💾 બેકઅપ</h3><div class="warn">બધો ડેટા ફક્ત આ ફોનમાં રહે છે. ફોન બદલાય અથવા બ્રાઉઝરનો ડેટા સાફ થાય તો જતો રહે, એટલે દર મહિને બેકઅપ લો.</div><button class="btn gr" onclick="backup()">⬇️ બેકઅપ ફાઇલ લો</button><label class="btn lt" style="text-align:center">⬆️ બેકઅપ પાછું લાવો<input type="file" accept=".json,application/json" hidden onchange="restore(this)"></label></div>`}
 };
-function setProf(k,v){const p=prof();p[k]=v.trim();put('profile',p);render()}
+function setProf(k,v){const p=prof();p[k]=v.trim();put('profile',p);soon()}
 function pickDate(d){if(!d)return;DT=d;YM=d.slice(0,7);render()}
 function saveDay(){
   const hol=$('hol').value.trim(),k='hajri_'+DT.slice(0,7),h=get(k,{}),v=i=>hol?0:Math.floor(num($(i).value));
@@ -275,22 +279,26 @@ function saveDay(){
 }
 function delDay(d){if(!confirm(dmy(d)+' ની એન્ટ્રી કાઢી નાખવી છે?'))return;const h=get('hajri_'+YM,{});delete h[d];put('hajri_'+YM,h);render()}
 function ownFruit(){return get('fruit_'+YM,null)||{...carry('fruit',YM),days:{}}}
-function setFruit(k,v){const f=ownFruit();f[k]=k==='rate'?num(v):v.trim();put('fruit_'+YM,f);render()}
-function setFruitDay(d,k,v){const f=ownFruit();(f.days[d]??={})[k]=k==='rate'?num(v):v.trim();put('fruit_'+YM,f);render()}
-function setPulse(k,v){const p=carry('pulse',YM);p[k]=num(v);put('pulse_'+YM,p);render()}
-function setOpen(k,v){const o=get('open_'+YM,{});if(v==='')delete o[k];else o[k]=Math.round(+v||0);put('open_'+YM,o);render()}
+function setFruit(k,v){const f=ownFruit();f[k]=k==='rate'?num(v):v.trim();put('fruit_'+YM,f);soon()}
+function setFruitDay(d,k,v){const f=ownFruit();(f.days[d]??={})[k]=k==='rate'?num(v):v.trim();put('fruit_'+YM,f);soon()}
+function setPulse(k,v){const p=carry('pulse',YM);p[k]=num(v);put('pulse_'+YM,p);soon()}
+function setOpen(k,v){const o=get('open_'+YM,{});if(v==='')delete o[k];else o[k]=Math.round(+v||0);put('open_'+YM,o);soon()}
 function addInward(){const dt=$('iD').value,qty=Math.round(num($('iQ').value)*1000);if(!dt||!qty)return alert('તારીખ અને જથ્થો નાખો.');const k='inward_'+dt.slice(0,7),l=get(k,[]);l.push({dt,id:$('iI').value,qty});l.sort((a,b)=>a.dt.localeCompare(b.dt));put(k,l);YM=dt.slice(0,7);render();toast('સ્ટોક ઉમેરાયો')}
 function delInward(i){if(!confirm('આ આવક રદ કરવી છે?'))return;const l=get('inward_'+YM,[]);l.splice(i,1);put('inward_'+YM,l);render()}
 function setSurvey(s,x,v){const o=survey(YM);o[s][x]=v.trim();put('survey_'+YM,o)}
 function backup(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(PRE))o[k]=localStorage.getItem(k)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'awc',data:o})],{type:'application/json'}));a.download=`anganwadi_backup_${ymd(new Date())}.json`;a.click()}
 async function restore(el){try{const j=JSON.parse(await el.files[0].text());if(j.app!=='awc')throw 0;const ks=Object.keys(j.data).filter(k=>/^awc_[a-z]+(_\d{4}-\d\d)?$/.test(k));ks.forEach(k=>JSON.parse(j.data[k]));if(!confirm('અત્યારના ડેટાની જગ્યાએ બેકઅપ મૂકવું છે?'))return;Object.keys(localStorage).filter(k=>k.startsWith(PRE)).forEach(k=>localStorage.removeItem(k));ks.forEach(k=>localStorage.setItem(k,j.data[k]));render();toast('બેકઅપ પાછું આવી ગયું')}catch(e){alert('આ બેકઅપ ફાઇલ બરાબર નથી.')}}
-function go(t){TAB=t;render();scrollTo(0,0)}
+function go(t){TAB=t;render();const h=document.querySelector('header').offsetHeight;scrollTo(0,t==='hajri'?0:$('main').offsetTop-h)}
+/* redraw after an edit, once the tap that ended it has finished, and keep the cursor and scroll position */
+let down=false,due=false,st0;addEventListener('pointerdown',()=>down=true,true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{down=false;if(due)soon()},true);
+function soon(){due=true;clearTimeout(st0);if(!down)st0=setTimeout(()=>{due=false;const q=()=>[...$('main').querySelectorAll('input,select')],i=q().indexOf(document.activeElement),sc=[...document.querySelectorAll('.scroll,.pv')].map(e=>[e.scrollLeft,e.scrollTop]),y=scrollY;render();document.querySelectorAll('.scroll,.pv').forEach((e,k)=>{if(sc[k])[e.scrollLeft,e.scrollTop]=sc[k]});scrollTo(0,y);if(i>=0)q()[i]?.focus({preventScroll:true})},70)}
 function render(){
   $('month').value=YM;$('hName').textContent=prof().awc||'આંગણવાડી';
   $('nav').innerHTML=NAV.map(([k,i,n])=>`<button class="${k===TAB?'on':''}" onclick="go('${k}')"><span>${i}</span>${n}</button>`).join('');
   $('main').innerHTML=(prof().awc||TAB==='set'?'':`<div class="warn">પહેલી વાર? <b>સેટિંગ</b>માં કેન્દ્રનું નામ ભરો.<button class="btn lt" onclick="go('set')">સેટિંગ ખોલો</button></div>`)+VIEWS[TAB]();
   fillPreviews();
 }
+$('top').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 $('month').onchange=e=>{if(!e.target.value)return render();YM=e.target.value;const t=ymd(new Date());DT=t.startsWith(YM)?t:YM+'-01';render()};
 render();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');

@@ -51,6 +51,29 @@ input.big{font-size:26px;text-align:center;padding:10px}
 .pv{overflow:auto;background:#ddd;border-radius:8px;padding:6px;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:99;display:none;width:max-content;max-width:90vw;text-align:center}
 #off{position:absolute;left:-20000px;top:0}
+#top{background:#ad1457;color:#fff;border:0;border-radius:8px;min-width:42px;min-height:42px;font-size:20px}
+header strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed4{padding:0;max-height:78vh}
+.pg.w.big4{width:2300px}
+.big4 .yl{background:#fff9c4;padding:0!important}
+.big4 .yl input{width:100%;min-width:52px;margin:0;padding:6px 0;border:0;border-radius:0;background:transparent;text-align:center}
+.mf summary{font-weight:bold;color:#ad1457;font-size:17px;padding:6px 0}
+.mf h2{font-size:18px;text-align:center}
+.mf table{border-collapse:collapse;margin:6px 0 12px}
+.mf th,.mf td{border:1px solid #f48fb1;padding:4px;font-size:13px;text-align:center}
+.mf th{background:#fce4ec;color:#880e4f}
+.mf .l{text-align:left;min-width:110px}
+.mf input{display:inline-block;margin:0;padding:8px 4px;text-align:center}
+.mf input.n{width:62px}.mf input.s{width:112px}.mf .ln input.s{width:170px}
+.mf input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+.mf .ln{line-height:3;font-size:14px}
+.sec{font-weight:bold;background:#eee;border-left:4px solid #880e4f;padding:4px 8px;margin:10px 0 6px;color:#000}
+/* manual table: item names and dates stay visible while scrolling */
+.big4>table>tbody>tr:nth-child(1)>th,.big4>table>tbody>tr:nth-child(2)>th{position:sticky;top:0;z-index:2;height:26px;box-shadow:inset 0 0 0 1px #000}
+.big4>table>tbody>tr:nth-child(2)>th{top:26px}
+.big4>table>tbody>tr:nth-child(n+4)>td:first-child{position:sticky;left:0;z-index:1;background:#eef3f7;box-shadow:inset 0 0 0 1px #000}
+.big4>table>tbody>tr:nth-child(1)>th:first-child{left:0;z-index:3}
+.big4>table>tbody>tr:first-child>th[colspan="4"]{text-align:left;padding-left:44px}
 /* printed pages */
 .pg{background:#fff;color:#000;width:780px;padding:16px;border:1.5px solid #000;font-size:13px;line-height:1.6}
 .pg.w{width:1632px;padding:10px;border:0;font-size:12px}
@@ -69,17 +92,24 @@ input.big{font-size:26px;text-align:center;padding:10px}
 .pg .ttl{text-align:center;border:1.2px solid #000;border-bottom:0;padding:5px;font-size:14px;font-weight:bold}
 .pg .bx{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:5px}
 .pg.w .bx th,.pg.w .bx td{font-size:10px}
+.pg .scroll{overflow:visible}
+.pg.mp{line-height:1.5}.pg.mp table{table-layout:auto;margin:5px 0 10px}
+.pg.mp th,.pg.mp td{font-size:10px;padding:4px 2px;height:24px}
+.pg.mp .ln{line-height:2;font-size:12px}
+.ul{display:inline-block;min-width:80px;border-bottom:1px solid #000;text-align:center;line-height:1.5;padding:0 4px}
+.pg table.sm th,.pg table.sm td{font-size:11px;padding:3px}
 @page{margin:6mm}
 @media print{body>*:not(#off){display:none!important}#off{position:static}.pg{page-break-after:always;margin:auto}}
 </style>
 </head>
 <body>
-<header><div class="r"><div><strong id="hName">આંગણવાડી</strong><small>હાજરી નાખો, બિલ આપોઆપ</small></div>
+<header><div class="r"><button id="top" aria-label="મેનુ">☰</button><div style="flex:1;min-width:0"><strong id="hName">આંગણવાડી</strong><small>હાજરી નાખો, બિલ આપોઆપ</small></div>
 <input type="month" id="month" aria-label="માસ"></div></header>
 <nav id="nav"></nav>
 <main id="main"></main>
 <div id="toast" role="status"></div>
 <div id="off"></div>
+<script src="more.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
