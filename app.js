@@ -227,7 +227,7 @@ function fillPreviews(){document.querySelectorAll('.pv').forEach(b=>{b.innerHTML
 
 /* ---------- screens ---------- */
 let YM=ymd(new Date()).slice(0,7),TAB='hajri',DT=ymd(new Date());
-const NAV=[['hajri','📝','હાજરી'],['bills','🧾','બધા બિલ'],['p4','📦','પત્રક-૪'],['man','✍️','પત્રક 4 મેન્યુઅલ'],['blank','📄','પત્રક 4 PDF'],['all','📋','All પત્રક-૪'],['shak','🥦','શાકભાજી'],['fruit','🍌','ફ્રુટ'],['masala','🌶️','મરીમસાલા'],['mreg','📒','મરીમસાલા રજીસ્ટર'],['ben','📊','લાભાર્થી'],['stock','⚙️','સિલક'],['menu','📜','HCM પરિપત્ર'],['pulse','🫘','મગ-તુવેર-ચણા બિલ'],['thr','🎁','THR પત્રક'],['mpr','📑','MPR અહેવાલ'],['kap','📑','કપડવંજ પત્રક-૪'],['kapben','📊','કપડવંજ લાભાર્થી'],['set','👤','સેટિંગ']];
+const NAV=[['hajri','📝','હાજરી'],['p4','📦','પત્રક-૪'],['man','✍️','પત્રક 4 મેન્યુઅલ'],['blank','📄','પત્રક 4 PDF'],['all','📋','All પત્રક-૪'],['shak','🥦','શાકભાજી'],['fruit','🍌','ફ્રુટ'],['masala','🌶️','મરીમસાલા'],['mreg','📒','મરીમસાલા રજીસ્ટર'],['ben','📊','લાભાર્થી'],['stock','⚙️','સિલક'],['menu','📜','HCM પરિપત્ર'],['pulse','🫘','મગ-તુવેર-ચણા બિલ'],['thr','🎁','THR પત્રક'],['mpr','📑','MPR અહેવાલ'],['kap','📑','કપડવંજ પત્રક-૪'],['kapben','📊','કપડવંજ લાભાર્થી'],['bills','🧾','બધા બિલ'],['set','👤','સેટિંગ']];
 const $=id=>document.getElementById(id);
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
 const inp=(l,v,on,x='')=>`<label>${l}<input value="${esc(v)}" onchange="${on}" ${x}></label>`;
@@ -243,11 +243,10 @@ const VIEWS={...MORE_VIEWS,
 hajri(){
   const h=get('hajri_'+DT.slice(0,7),{}),r=h[DT]||{mb:'',mg:'',nb:'',ng:'',hol:dow(DT)===0?'રવિવાર (જાહેર રજા)':''},H=get('hajri_'+YM,{});
   const cnt=(id,l,v,sync)=>`<label>${l}<input class="big" id="${id}" type="number" inputmode="numeric" min="0" value="${v}" placeholder="0" ${sync?`oninput="$('${sync}').value=this.value"`:''}></label>`;
-  return`<div class="card"><h3>📅 આજની હાજરી</h3><div class="g2"><label class="full">તારીખ — ${DAYS[dow(DT)]}વાર<input type="date" value="${DT}" onchange="pickDate(this.value)"></label>
-${cnt('mb','🌅 સવાર કુમાર',r.mb,'nb')}${cnt('mg','🌅 સવાર કન્યા',r.mg,'ng')}${cnt('nb','☀️ બપોર કુમાર',r.nb)}${cnt('ng','☀️ બપોર કન્યા',r.ng)}
-<label class="full">રજા હોય તો જ કારણ લખો<input id="hol" value="${esc(r.hol)}" placeholder="ચાલુ દિવસે ખાલી રાખો"></label></div>
-<button class="btn" onclick="saveDay()">💾 સેવ કરો અને આગળનો દિવસ</button></div>
-<div class="card"><h3>🕒 ${mName(YM)}</h3><table class="t"><tr><th>તારીખ</th><th>સવાર</th><th>બપોર</th><th></th></tr>${Object.keys(H).sort().reverse().map(d=>{const x=H[d],l=`<td>${d.slice(8)} ${DAYS[dow(d)]}</td>`,b=`<td><button class="ed" aria-label="સુધારો" onclick="pickDate('${d}');scrollTo(0,0)">✏️</button> <button class="x" aria-label="કાઢી નાખો" onclick="delDay('${d}')">✖</button></td>`;return x.hol?`<tr class="hol">${l}<td colspan="2">${esc(x.hol)}</td>${b}</tr>`:`<tr>${l}<td>${x.mb}+${x.mg}=<b>${x.mb+x.mg}</b></td><td>${x.nb}+${x.ng}=<b>${x.nb+x.ng}</b></td>${b}</tr>`}).join('')||'<tr><td colspan="4">હજુ હાજરી નાખી નથી</td></tr>'}</table></div>`},
+  return`<div class="card"><h3>📅 દૈનિક હાજરી / રજા એન્ટ્રી</h3><div class="g2"><label>તારીખ: (${DAYS[dow(DT)]})<input type="date" value="${DT}" onchange="pickDate(this.value)"></label><label>રજા / રવિવાર હોય તો નામ લખો:<input id="hol" value="${esc(r.hol)}" placeholder="ચાલુ દિવસ હોય તો ખાલી રાખો"></label>
+${cnt('mb','🌅 સવાર કુમાર',r.mb,'nb')}${cnt('mg','🌅 સવાર કન્યા',r.mg,'ng')}${cnt('nb','☀️ બપોર કુમાર',r.nb)}${cnt('ng','☀️ બપોર કન્યા',r.ng)}</div>
+<button class="btn pk" onclick="saveDay()">💾 હાજરી / રજા સેવ કરો</button></div>
+<div class="card"><h3>🕒 માસિક હાજરી રેકોર્ડ — ${mName(YM)}</h3><table class="t"><tr><th>તારીખ (વાર)</th><th>સવાર (કુ/ક)</th><th>બપોર (કુ/ક)</th><th>સુધારો</th></tr>${Object.keys(H).sort().reverse().map(d=>{const x=H[d],l=`<td>${d.slice(8)}-${d.slice(5,7)} (${DAYS[dow(d)]})</td>`,b=`<td><button class="ed" aria-label="સુધારો" onclick="pickDate('${d}');scrollTo(0,0)">✏️</button></td>`;return x.hol?`<tr class="hol">${l}<td colspan="2">🏖️ ${esc(x.hol)}</td>${b}</tr>`:`<tr>${l}<td>${x.mb}+${x.mg}=${x.mb+x.mg}</td><td>${x.nb}+${x.ng}=${x.nb+x.ng}</td>${b}</tr>`}).join('')||'<tr><td colspan="4">હજુ હાજરી નાખી નથી</td></tr>'}</table>${H[DT]?`<button class="btn lt" onclick="delDay('${DT}')">🗑️ ${dmy(DT)} ની એન્ટ્રી કાઢી નાખો</button>`:''}</div>`},
 bills(){
   const u=usage(YM),v=[['🥦 શાકભાજી',calcShak(YM,u).total],['🍌 ફ્રુટ',calcFruit(YM,u).total],['🌶️ મરીમસાલા, તલ, ગોળ',calcMasala(YM,u).total],['🫘 કઠોળ / દાળ',calcPulse(YM,u).total]],e=problems(BILLS);
   return`<div class="card"><h3>🧾 ${mName(YM)} — બધા બિલ</h3>${e.length?`<div class="warn">${e.join('<br>')}</div>`:''}<div class="sum"><span>હાજરીના દિવસ</span><b>${u.days}</b></div><div class="sum"><span>કુલ લાભાર્થી (સવાર / બપોર)</span><b>${u.mt} / ${u.nt}</b></div>${v.map(([n,a])=>`<div class="sum"><span>${n}</span><b>₹${a.toLocaleString('en-IN')}</b></div>`).join('')}<div class="sum"><b>કુલ</b><b>₹${(+v.reduce((s,x)=>s+x[1],0).toFixed(2)).toLocaleString('en-IN')}</b></div>
@@ -263,9 +262,11 @@ all(){return`<div class="card"><h3>📋 All પત્રક-૪ (દિવસ �
 ben(){return`<div class="card"><h3>📊 લાભાર્થી અને વપરાશ</h3>${Object.keys(get('man_'+YM,{})).length?`<label style="margin-bottom:8px"><input type="checkbox" style="width:22px;height:22px;vertical-align:middle" ${useMan(YM)?'checked':''} onchange="setUseMan(this.checked)"> પત્રક 4 મેન્યુઅલ મુજબ ગણો</label>`:''}${pdfBtns('ben')}${preview('ben')}</div>`},
 menu(){const g=o=>ITEMS.filter(([i])=>o[i]).map(([i,n])=>`${n} ${o[i]}g`).join(', ');return`<div class="card"><h3>📜 મેનુ (પરિપત્ર તા. ૨૩/૧૧/૨૦૨૬)</h3>${[1,2,3,4,5,6].map(d=>`<div class="info"><b>${DAYS[d]}વાર</b><br>🌅 <b>${MENU[d].mt}</b><br>${g(MENU[d].m)}<br>☀️ <b>${MENU[d].nt}</b><br>${g(MENU[d].n)}</div>`).join('')}</div>`},
 set(){const p=prof(),f=(k,l,x='')=>inp(l,p[k],`setProf('${k}',this.value)`,x);return`<div class="card"><h3>👤 કેન્દ્રની વિગત (એક જ વાર)</h3><div class="g2">${f('awc','આંગણવાડી કેન્દ્રનું નામ')}${f('code','કોડ નંબર','inputmode="numeric"')}${f('name','કાર્યકરનું નામ')}${f('tal','ઘટક / તાલુકો')}${f('dist','જિલ્લો')}${f('mob','કાર્યકરનો મોબાઇલ','inputmode="tel"')}${inp('સેજાનું નામ',heads().seja,"setHead('seja',this.value)")}</div></div>
-<div class="card"><h3>💾 બેકઅપ</h3><div class="warn">બધો ડેટા ફક્ત આ ફોનમાં રહે છે. ફોન બદલાય અથવા બ્રાઉઝરનો ડેટા સાફ થાય તો જતો રહે, એટલે દર મહિને બેકઅપ લો.</div><button class="btn gr" onclick="backup()">⬇️ બેકઅપ ફાઇલ લો</button><label class="btn lt" style="text-align:center">⬆️ બેકઅપ પાછું લાવો<input type="file" accept=".json,application/json" hidden onchange="restore(this)"></label></div>`}
+<div class="card"><h3>💾 બેકઅપ</h3><div class="warn">બધો ડેટા ફક્ત આ ફોનમાં રહે છે. ફોન બદલાય અથવા બ્રાઉઝરનો ડેટા સાફ થાય તો જતો રહે, એટલે દર મહિને બેકઅપ લો.</div><button class="btn gr" onclick="backup()">⬇️ બેકઅપ ફાઇલ લો</button><label class="btn lt" style="text-align:center">⬆️ બેકઅપ પાછું લાવો<input type="file" accept=".json,application/json" hidden onchange="restore(this)"></label></div>
+<div class="card"><h3>🆕 નવું કેન્દ્ર</h3><div class="warn">આ ફોનમાં દેખાતો બધો ડેટા કાઢીને તમારા કેન્દ્ર માટે ખાલી એપ શરૂ થશે.</div><button class="btn lt" onclick="fresh()">ખાલી શરૂ કરો</button></div>`}
 };
 function setProf(k,v){const p=prof();p[k]=v.trim();put('profile',p);soon()}
+function fresh(){if(!confirm('આ ફોનમાંનો બધો ડેટા કાઢી નાખવો છે? પહેલાં બેકઅપ લઈ લો.'))return;Object.keys(localStorage).filter(k=>k.startsWith(PRE)).forEach(k=>localStorage.removeItem(k));put('seeded',true);render();toast('ખાલી એપ તૈયાર છે')}
 function pickDate(d){if(!d)return;DT=d;YM=d.slice(0,7);render()}
 function saveDay(){
   const hol=$('hol').value.trim(),k='hajri_'+DT.slice(0,7),h=get(k,{}),v=i=>hol?0:Math.floor(num($(i).value));
@@ -293,7 +294,7 @@ function go(t){TAB=t;render();const h=document.querySelector('header').offsetHei
 let down=false,due=false,st0;addEventListener('pointerdown',()=>down=true,true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>{down=false;if(due)soon()},true);
 function soon(){due=true;clearTimeout(st0);if(!down)st0=setTimeout(()=>{due=false;const q=()=>[...$('main').querySelectorAll('input,select')],i=q().indexOf(document.activeElement),sc=[...document.querySelectorAll('.scroll,.pv')].map(e=>[e.scrollLeft,e.scrollTop]),y=scrollY;render();document.querySelectorAll('.scroll,.pv').forEach((e,k)=>{if(sc[k])[e.scrollLeft,e.scrollTop]=sc[k]});scrollTo(0,y);if(i>=0)q()[i]?.focus({preventScroll:true})},70)}
 function render(){
-  $('month').value=YM;$('hName').textContent=prof().awc||'આંગણવાડી';
+  $('month').value=YM;$('hName').textContent=prof().name||prof().awc||'કાર્યકર';
   $('nav').innerHTML=NAV.map(([k,i,n])=>`<button class="${k===TAB?'on':''}" onclick="go('${k}')"><span>${i}</span>${n}</button>`).join('');
   $('main').innerHTML=(prof().awc||TAB==='set'?'':`<div class="warn">પહેલી વાર? <b>સેટિંગ</b>માં કેન્દ્રનું નામ ભરો.<button class="btn lt" onclick="go('set')">સેટિંગ ખોલો</button></div>`)+VIEWS[TAB]();
   fillPreviews();

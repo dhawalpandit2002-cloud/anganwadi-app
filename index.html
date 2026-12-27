@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#880e4f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="આંગણવાડી">
-<title>આંગણવાડી હાજરી અને બિલ</title>
+<title>Anganwadi System</title>
+<meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.png">
@@ -17,14 +18,14 @@
 body{margin:0;background:#fdf2f6;color:#333;padding-bottom:env(safe-area-inset-bottom)}
 header{background:#880e4f;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;z-index:20}
 header .r{display:flex;justify-content:space-between;align-items:center;gap:10px}
-header strong{font-size:16px;display:block}
-header small{font-size:12px;opacity:.9}
-header input{width:178px;flex:none;margin:0;padding:8px;border:0;border-radius:8px;font-size:16px;font-weight:bold}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px;background:#fff;border-bottom:2px solid #f8bbd0}
-nav button{background:#fce4ec;border:1.5px solid #f48fb1;border-radius:10px;padding:8px 2px;font-weight:bold;font-size:12px;color:#880e4f;min-height:62px}
+header strong{font-size:clamp(13px,3.6vw,16px);display:block}
+header small{font-size:11.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
+header input{width:130px;flex:none;margin:0;padding:8px;border:0;border-radius:8px;font-size:16px;font-weight:bold}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;padding:10px;background:#fff;border-bottom:2px solid #f8bbd0}
+nav button{background:#fce4ec;border:1.5px solid #f48fb1;border-radius:10px;padding:10px 6px;font-weight:bold;font-size:12.5px;color:#880e4f;min-height:62px}
 nav button span{display:block;font-size:20px}
 nav button.on{background:#ad1457;color:#fff;border-color:#880e4f}
-main{max-width:900px;margin:auto;padding:10px}
+main{max-width:1350px;margin:auto;padding:10px}
 .card{background:#fff;border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:12px}
 h3{color:#ad1457;font-size:16px;margin:0 0 12px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -43,6 +44,9 @@ input.big{font-size:26px;text-align:center;padding:10px}
 .t th{background:#fce4ec;color:#880e4f}
 .t input{margin:0;padding:8px 4px;min-width:64px;text-align:center}
 .t input.nm{min-width:130px;text-align:left}
+.t .ed{background:#ad1457;color:#fff;border:0;width:100%}
+.btn.pk{background:#c2185b}
+.card input:not(.nm):not([type=checkbox]){text-align:center}
 .hol{background:#fff3e0;color:#bf360c;font-weight:bold}
 .info{background:#e8f5e9;border:1.5px solid #2e7d32;border-radius:8px;padding:10px;font-size:14px;line-height:1.8;margin-bottom:10px}
 .warn{background:#fff8e1;border:1.5px solid #ffb300;color:#7a3b00;border-radius:8px;padding:10px;font-size:13.5px;line-height:1.6;margin-bottom:10px}
@@ -100,15 +104,20 @@ header strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pg table.sm th,.pg table.sm td{font-size:11px;padding:3px}
 @page{margin:6mm}
 @media print{body>*:not(#off){display:none!important}#off{position:static}.pg{page-break-after:always;margin:auto}}
+header input{padding:8px 4px!important}
+@media(min-width:600px){header input{width:178px}}
+@media(max-width:599px){header input{font-size:12px!important}}
+.g2{align-items:end}
 </style>
 </head>
 <body>
-<header><div class="r"><button id="top" aria-label="મેનુ">☰</button><div style="flex:1;min-width:0"><strong id="hName">આંગણવાડી</strong><small>હાજરી નાખો, બિલ આપોઆપ</small></div>
+<header><div class="r"><button id="top" aria-label="મેનુ">☰</button><div style="flex:1;min-width:0"><strong>Anganwadi System</strong><small>નમસ્તે, <span id="hName">કાર્યકર</span></small></div>
 <input type="month" id="month" aria-label="માસ"></div></header>
 <nav id="nav"></nav>
 <main id="main"></main>
 <div id="toast" role="status"></div>
 <div id="off"></div>
+<script src="data.js"></script>
 <script src="more.js"></script>
 <script src="app.js"></script>
 </body>
